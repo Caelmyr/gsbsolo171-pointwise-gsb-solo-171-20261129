@@ -1,0 +1,15 @@
+name: stripclock-174
+services:
+  workbench:
+    build: .
+    image: stripclock-inspection:174
+    init: true
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:${STRIPCLOCK_PORT:-8237}:8080"
+    environment:
+      STRIPCLOCK_DATA: /data
+    volumes:
+      - survey-evidence:/data
+volumes:
+  survey-evidence:
