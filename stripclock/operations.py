@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import colour, colour_change, cover, contours, inlets, lineaments, gridpaper, pen, mosaic, patch_grid, native_check, objects, optical_quality, quality, reflectance, registration, render, routes, scale, texture, transects
+from . import colour, colour_change, cover, contours, inlets, lineaments, gridpaper, pen, penpath, mosaic, patch_grid, native_check, objects, optical_quality, quality, reflectance, registration, render, routes, scale, texture, transects
 from .store import hash_data, json_text
 from .values import InputError, mapping, record_id, sequence
 
@@ -43,6 +43,11 @@ TOOLS = OrderedDict([
                          {"grid_blue_limit":.14}, "selection", "linear light")),
     ("grid-repeat", Operation("Printed grid repeat", "Printed chart", 1, 1, "line", gridpaper.grid_repeat,
                          {"grid_blue_limit":.14}, "selection", "linear light")),
+    ("grid-trace", Operation("Printed grid trace ledger", "Printed chart", 1, 1, "line", penpath.trace_ledger,
+                         {"grid_blue_limit":.14,"sample_radius_px":2,"minimum_support":.5}, "selection", "blue excess")),
+    ("grid-trace-repeat", Operation("Printed grid trace repeat", "Printed chart", 1, 1, "line", penpath.trace_repeat,
+                         {"grid_blue_limit":.14,"sample_radius_px":2,"minimum_support":.5,
+                          "single_pass_ink":.26,"double_pass_ink":.60,"ink_tolerance":.12}, "selection", "blue excess")),
     ("grid-bands", Operation("Blue printed chart bands", "Printed chart", 1, 1, "line", gridpaper.guide_bands,
                          {"grid_blue_limit":.14,"band_height_px":10}, "selection", "blue excess")),
     ("paper-lab", Operation("Chart paper colour tiles", "Printed chart", 1, 1, "polygon", gridpaper.printed_tiles,

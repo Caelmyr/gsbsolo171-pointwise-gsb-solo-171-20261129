@@ -11,6 +11,9 @@ const labels = {
   radius_px:"Column half-span (px)", pen_dark_limit:"Maximum pen light",
   zero_blue_limit:"Printed zero blue excess", pixels_per_unit:"Detector rows per chart division",
   grid_blue_limit:"Minimum blue print excess", band_height_px:"Printed band height (px)",
+  sample_radius_px:"Midpoint sample half-span (px)", minimum_support:"Midpoint minimum support",
+  single_pass_ink:"One-pass blue ink sample", double_pass_ink:"Two-pass blue ink sample",
+  ink_tolerance:"Blue ink sample tolerance",
   gap_ceiling:"Dark gap light threshold",
   cell_px:"Section cell size (px)", rim_px:"Optical border width (px)", minimum_light:"Minimum original light",
   descriptor:"Image cue", radius:"Sampling radius (px)", gain_limit:"Maximum channel gain",
@@ -287,6 +290,8 @@ function updateFields() {
     "pen-repeat":"Reopen the saved pen stations to read the same three detector columns.",
     "grid-ledger":"Mark opposite corners of the printed grid area.",
     "grid-repeat":"Choose an existing printed grid or mark new corners.",
+    "grid-trace":"Mark the two opposite outer grid points of the 3 × 3 lattice patch.",
+    "grid-trace-repeat":"Choose a saved grid trace, then set the one-pass and two-pass ink samples.",
     "chart-row":"Mark the two ends of one native chart row.",
   }[operation()] || instructions[tool.drawing];
   element("parameter-fields").replaceChildren(...Object.entries(tool.defaults).map(([field, value]) => configureField(field,value)));
@@ -301,6 +306,8 @@ function updateFields() {
     "pen-repeat":{points:[[146,148],[315,113],[59,182]]},
     "grid-ledger":{points:[[54,90],[406,227]]},
     "grid-repeat":{points:[[54,90],[406,227]]},
+    "grid-trace":{points:[[150,161],[222,233]]},
+    "grid-trace-repeat":{points:[[150,161],[222,233]]},
     "chart-row":{points:[[54,140],[409,140]]},
   };
   element("advanced").placeholder = JSON.stringify(examples[operation()] || {});
@@ -353,6 +360,9 @@ const savedInput = {
     readout:guide => "pen columns " + guide.points.map(point=>point[0]).join(", ")},
   "grid-repeat": {source:"grid-ledger", parameter:"grid_finding", label:"Saved printed grid",
     readout:guide => "printed region " + guide.bounds_xyxy.join(", ")},
+  "grid-trace-repeat": {source:"grid-trace", parameter:"grid_trace_finding", label:"Saved grid trace",
+    readout:guide => guide.planned_segments.length + " planned segments · " +
+      guide.stroke_order.length + " stroke(s)"},
 };
 
 function updateSavedOriginalField() {

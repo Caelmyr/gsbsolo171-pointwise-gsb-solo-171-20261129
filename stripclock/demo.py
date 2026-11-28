@@ -24,6 +24,15 @@ def diagram(index):
     image[grid_x|grid_y]=[180,190,192]
     major=plot & (((x-49)%72==0)|((y-54)%64==0))
     image[major]=[145,166,181]
+    # Dedicated 3 x 3 blue lattice patch used by the printed-grid trace exercise.
+    px0,py0,px1,py1=150,161,222,233
+    dx=x-px0
+    dy=y-py0
+    vertical_guide=np.abs(dx-36*np.round(dx/36))<=1
+    horizontal_guide=np.abs(dy-36*np.round(dy/36))<=1
+    inside=(x>=px0)&(x<=px1)&(y>=py0)&(y<=py1)
+    lattice=plot&inside&(vertical_guide|horizontal_guide)
+    image[lattice]=[52,104,205]
     zero=181+((0,4,2,0)[index])
     image[plot&(y==zero)]=[64,121,210]
     pen_y=138.9+22*np.sin((x-78)/50)+10*np.sin((x-52)/22)
