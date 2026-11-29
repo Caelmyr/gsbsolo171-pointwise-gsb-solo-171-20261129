@@ -18,6 +18,11 @@ const labels = {
   footprint_px:"Search footprint (px)", minimum_pixels:"Minimum pixels", reference_area_mm2:"Known area (mm²)",
   magenta_floor:"Copper tone colour cue", cyan_floor:"Cyan contrast", threshold_margin:"Cue ambiguity",
   minimum_clearance_mm:"Minimum image margin (mm)", maximum_blue_trace_cue:"Maximum blue trace cue",
+  column_pitch:"Column pitch (px)", row_pitch:"Row pitch (px)", beats:"Number of beats",
+  reading_low:"Lowest readable row", reading_high:"Highest readable row", shaft_count:"Number of shafts",
+  cell_radius_px:"Grid-cell half-span (px)", max_row_move:"Maximum row move per beat",
+  max_move_difference:"Maximum consecutive move difference", first_rows:"First-beat row per shaft",
+  check_slips:"Old check slips", replay_bands:"Replay band assignments",
 };
 const palettes = {
   relief:"linear-gradient(90deg,#1a2632,#315856,#769071,#d2bd83,#fcf0ca)",
@@ -288,6 +293,8 @@ function updateFields() {
     "grid-ledger":"Mark opposite corners of the printed grid area.",
     "grid-repeat":"Choose an existing printed grid or mark new corners.",
     "chart-row":"Mark the two ends of one native chart row.",
+    "channel-ledger":"Mark the centre of the first-beat, zero-row grid cell, then give the pitches, reading range, first-beat rows and movement limits in advanced options.",
+    "channel-repeat":"Open the adopted channel table and list each replay band's shaft, first-beat column and zero row in advanced options.",
   }[operation()] || instructions[tool.drawing];
   element("parameter-fields").replaceChildren(...Object.entries(tool.defaults).map(([field, value]) => configureField(field,value)));
   element("advanced").value = "";
@@ -302,6 +309,17 @@ function updateFields() {
     "grid-ledger":{points:[[54,90],[406,227]]},
     "grid-repeat":{points:[[54,90],[406,227]]},
     "chart-row":{points:[[54,140],[409,140]]},
+    "channel-ledger":{
+      points:[[60,150]], column_pitch:24, row_pitch:16, beats:12,
+      reading_low:-3, reading_high:3, shaft_count:3,
+      max_row_move:3, max_move_difference:2, first_rows:[-2,0,2],
+      check_slips:[{label:"evening slip", claims:[{shaft:1, beat:2, row:-3}]}],
+    },
+    "channel-repeat":{replay_bands:[
+      {shaft:1, first_column:60, zero_row:80},
+      {shaft:2, first_column:60, zero_row:158},
+      {shaft:3, first_column:60, zero_row:236},
+    ]},
   };
   element("advanced").placeholder = JSON.stringify(examples[operation()] || {});
   configureControlPatches(state.current?.measurement.synthetic && examples[operation()]);
@@ -353,6 +371,8 @@ const savedInput = {
     readout:guide => "pen columns " + guide.points.map(point=>point[0]).join(", ")},
   "grid-repeat": {source:"grid-ledger", parameter:"grid_finding", label:"Saved printed grid",
     readout:guide => "printed region " + guide.bounds_xyxy.join(", ")},
+  "channel-repeat": {source:"channel-ledger", parameter:"channel_finding", label:"Adopted channel table",
+    readout:guide => guide.shaft_count + " shafts × " + guide.beats + " beats · origin " + guide.origin.join(", ")},
 };
 
 function updateSavedOriginalField() {
@@ -410,7 +430,10 @@ function inputForMeasurement(save) {
     if (tool.drawing === "line" && state.points.length < 2) throw new Error("Mark at least two profile points.");
     if (tool.drawing === "polygon" && state.points.length < 3) throw new Error("Mark at least three polygon vertices.");
     if (tool.drawing === "pair") params.markers = state.points;
-    else if (tool.drawing === "point") [params.x,params.y] = state.points[0];
+    else if (tool.drawing === "point") {
+      if (operation() === "channel-ledger") params.points = [state.points[0]];
+      else [params.x, params.y] = state.points[0];
+    }
     else if (tool.drawing !== "none") params.points = state.points;
   }
   if (savedInput[operation()]) useSavedOriginal(params);

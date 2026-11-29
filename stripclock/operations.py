@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import colour, colour_change, cover, contours, inlets, lineaments, gridpaper, pen, mosaic, patch_grid, native_check, objects, optical_quality, quality, reflectance, registration, render, routes, scale, texture, transects
+from . import colour, colour_change, cover, contours, inlets, lineaments, gridpaper, pen, mosaic, patch_grid, native_check, objects, optical_quality, quality, reflectance, registration, render, routes, scale, texture, transects, transcribe
 from .store import hash_data, json_text
 from .values import InputError, mapping, record_id, sequence
 
@@ -39,6 +39,10 @@ TOOLS = OrderedDict([
                         {}, "path", "linear light")),
     ("ink-groups", Operation("Original chart ink groups", "Recorder chart", 1, 1, "polygon", pen.dark_marks,
                         {"pen_dark_limit":.28,"minimum_pixels":5}, "selection", "linear light")),
+    ("channel-ledger", Operation("Multi-channel dot strip transcription", "Recorder chart", 1, 1, "point", transcribe.channel_ledger,
+                        {"pen_dark_limit":.28,"cell_radius_px":4}, "selection", "detector luma")),
+    ("channel-repeat", Operation("Separate-channel strip replay", "Recorder chart", 1, 1, "none", transcribe.channel_replay,
+                        {"pen_dark_limit":.28}, "selection", "detector luma")),
     ("grid-ledger", Operation("Printed grid ledger", "Printed chart", 1, 1, "line", gridpaper.grid_ledger,
                          {"grid_blue_limit":.14}, "selection", "linear light")),
     ("grid-repeat", Operation("Printed grid repeat", "Printed chart", 1, 1, "line", gridpaper.grid_repeat,
